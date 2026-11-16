@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Tabel masini</title>
+<style>
+table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td, th {
+  border: 1px solid #dddddd;
+  text-align: left;
+  padding: 8px;
+}
+
+#mesaj {
+  color: red;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h1 > Masinile dorite </h1>
+
+<form onsubmit="return adaugaMasina()">
+  <input id="marca" placeholder="Marca" required>
+  <input id="model" placeholder="Model" required>
+  <input id="culoare" placeholder="Culoare" required>
+  <input id="anFab" type="number" placeholder="An fabricatie" required>
+  <button type="submit">Adauga masina</button>
+</form>
+<p id="mesaj"></p>
+
+<table id="tm">
+  <tr>
+    <th>Marca</th>
+    <th>Model</th>
+    <th>Culoare</th>
+    <th>An fabricatie</th>
+  </tr>
+</table>
+
+<p><a href="index.html">Înapoi la laboratorul 8</a></p>
+
+<script>
+const masini2Store = [];
+if (localStorage.carsArray) {
+  let arrayJSON = localStorage.carsArray;
+  var masiniStored = JSON.parse(arrayJSON);
+  for (let i = 0; i < masiniStored.length; i++) {
+    document.getElementById("tm").innerHTML += masiniStored[i].randNou;   // proprietate (text)
+    masini2Store.push(masiniStored[i]);
+  }
+}
+
+function masina(mk, md, cl, an){
+this.marca = mk;
+this.model = md;
+this.culoare = cl;
+this.anFab = an;                                   // proprietate nouă
+this.randNou = function() {return "<tr><td>" + this.marca + "</td><td>" + this.model +
+  "</td><td>" + this.culoare + "</td><td>" + this.anFab + "</td></tr>"};
+}
+
+// întoarce textul erorii sau "" dacă datele sunt corecte
+function valideaza(marca, model, culoare, an) {
+var anCurent = new Date().getFullYear();
+if (marca == "") {
+  return "Marca nu poate fi goală.";
+}
+if (model == "") {
+  return "Modelul nu poate fi gol.";
+}
+if (culoare == "") {
+  return "Culoarea nu poate fi goală.";
+}
+if (!Number.isInteger(an) || an < 1900 || an > anCurent) {
+  return "Anul trebuie să fie un număr întreg între 1900 și " + anCurent + ".";
+}
+return "";
+}
+
+function adaugaMasina() {
+var marca = document.getElementById("marca").value.trim();      // fără spațiile de la capete
+var model = document.getElementById("model").value.trim();
+var culoare = document.getElementById("culoare").value.trim();
+var an = Number(document.getElementById("anFab").value);
+
+var eroare = valideaza(marca, model, culoare, an);
+if (eroare != "") {
+  document.getElementById("mesaj").innerHTML = eroare;       // mesajul apare în pagină
+  return false;                                             // nu se adaugă, nu se salvează
+}
+document.getElementById("mesaj").innerHTML = "";            // adăugare reușită: mesajul dispare
+
+var mNoua = new masina(marca, model, culoare, an);
+document.getElementById("tm").innerHTML += mNoua.randNou();
+
+mNoua.randNou = mNoua.randNou().toString();
+masini2Store.push(mNoua);                                   // se adaugă la sfârșitul tabloului
+var myJSON = JSON.stringify(masini2Store);                  // tot tabloul, ca text JSON
+localStorage.setItem("carsArray", myJSON);
+
+document.forms[0].reset();
+return false;
+}
+</script>
+</body>
+</html>
+<!--
+Exercitiul 6 - ce aduce nou L8_C fata de L8_B
+
+1. Tabloul masini2Store: in loc de un singur obiect, pagina tine in memorie un tablou cu toate masinile
+   adaugate. Fiecare masina noua se adauga la sfarsit cu push.
+2. Cheia carsArray, in Local Storage se salveaza tot tabloul, ca un singur text JSON,
+  sub cheia carsArray. La fiecare adaugare se rescrie tot tabloul, deci nu se mai
+   pierde nimic , in L8_A si L8_B fiecare masina noua o suprascria pe cea dinainte.
+3. Bucla de la incarcare: textul din carsArray se transforma inapoi in tablou cu JSON.parse, iar for-ul
+   parcurge tabloul si (a) adauga in tabel randul fiecarei masini (randNou, salvat ca text) si
+   (b) pune masina inapoi in masini2Store. Fara pasul (b), urmatoarea adaugare ar salva un tablou
+   care contine doar masina noua, iar cele vechi s-ar pierde.
+
+Rezultat: dupa reincarcare apar toate masinile adaugate, in ordinea adaugarii.
+Nu mai apar Opel si Seat din cod: L8_C nu mai creeaza masini fixe.

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Tabel masini</title>
+<style>
+table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td, th {
+  border: 1px solid #dddddd;
+  text-align: left;
+  padding: 8px;
+}
+
+#mesaj {
+  color: red;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h1 > Masinile dorite </h1>
+
+<form onsubmit="return adaugaMasina()">
+  <input id="marca" placeholder="Marca" required>
+  <input id="model" placeholder="Model" required>
+  <input id="culoare" placeholder="Culoare" required>
+  <input id="anFab" type="number" placeholder="An fabricatie" required>
+  <button type="submit">Adauga masina</button>
+</form>
+<p id="mesaj"></p>
+
+<table id="tm">
+  <tr>
+    <th>Marca</th>
+    <th>Model</th>
+    <th>Culoare</th>
+    <th>An fabricatie</th>
+  </tr>
+</table>
+
+<p><a href="index.html">Înapoi la laboratorul 8</a></p>
+
+<script>
+var m1 = new masina("Opel", "Zafira", "gri", 2015);
+var m2 = new masina("Seat", "Ibiza", "roz", 2018);
+
+document.getElementById("tm").innerHTML += m1.randNou();
+document.getElementById("tm").innerHTML += m2.randNou();
+
+if (localStorage.masinaN) {
+  var masinaJSON = localStorage.masinaN;
+  var mNoua = JSON.parse(masinaJSON);
+  document.getElementById("tm").innerHTML += mNoua.randNou;   // proprietate (text), nu metodă
+}
+
+function masina(mk, md, cl, an){
+this.marca = mk;
+this.model = md;
+this.culoare = cl;
+this.anFab = an;                                   // proprietate nouă
+this.randNou = function() {return "<tr><td>" + this.marca + "</td><td>" + this.model +
+  "</td><td>" + this.culoare + "</td><td>" + this.anFab + "</td></tr>"};
+}
+
+// întoarce textul erorii sau "" dacă datele sunt corecte
+function valideaza(marca, model, culoare, an) {
+var anCurent = new Date().getFullYear();
+if (marca == "") {
+  return "Marca nu poate fi goală.";
+}
+if (model == "") {
+  return "Modelul nu poate fi gol.";
+}
+if (culoare == "") {
+  return "Culoarea nu poate fi goală.";
+}
+if (!Number.isInteger(an) || an < 1900 || an > anCurent) {
+  return "Anul trebuie să fie un număr întreg între 1900 și " + anCurent + ".";
+}
+return "";
+}
+
+function adaugaMasina() {
+var marca = document.getElementById("marca").value.trim();      // fără spațiile de la capete
+var model = document.getElementById("model").value.trim();
+var culoare = document.getElementById("culoare").value.trim();
+var an = Number(document.getElementById("anFab").value);
+
+var eroare = valideaza(marca, model, culoare, an);
+if (eroare != "") {
+  document.getElementById("mesaj").innerHTML = eroare;       // mesajul apare în pagină
+  return false;                                             // nu se adaugă, nu se salvează
+}
+document.getElementById("mesaj").innerHTML = "";            // adăugare reușită: mesajul dispare
+
+var mNoua = new masina(marca, model, culoare, an);
+document.getElementById("tm").innerHTML += mNoua.randNou();
+
+mNoua.randNou = mNoua.randNou().toString();                 // metoda devine text, ca să ajungă în JSON
+var myJSON = JSON.stringify(mNoua);
+localStorage.setItem("masinaN", myJSON);
+
+document.forms[0].reset();
+return false;
+}
+</script>
+</body>
+</html>
+<!--
+Exercitiul 4 - raspunsuri (despre L8_B in forma din arhiva)
+
+(a) Dupa adaugarea unei masini, cheia masinaN contine textul JSON al obiectului, de exemplu:
+    {"marca":"Audi","model":"A4","culoare":"negru","randNou":"<tr><td>Audi</td><td>A4</td><td>negru</td></tr>"}
+    Adica datele masinii si, in proprietatea randNou, chiar textul HTML al randului de tabel.
+    (Dupa modificarea de la ex. 5 apare si "anFab":2020, iar randul are o coloana in plus.)
+
+(b) JSON.stringify omite functiile: o metoda nu ajunge in textul JSON. Linia
+    mNoua.randNou = mNoua.randNou().toString();
+    apeleaza metoda o data si pune in locul ei rezultatul - textul randului - care, fiind text, se salveaza.
+    Fara ea, JSON-ul ar contine doar marca, model si culoare; la reincarcare, mNoua.randNou ar fi undefined
+    si in tabel s-ar adauga textul "undefined" in loc de rand.
+
+(c) JSON.parse intoarce un obiect simplu, cu datele din text, nu un obiect masina: nu are metode.
+    Acolo randNou este o proprietate de tip text (randul deja construit), nu o functie, deci se citeste
+    fara paranteze. Cu mNoua.randNou() s-ar obtine eroarea "mNoua.randNou is not a function".
+
+(d) Dupa reincarcare apare tot o singura masina adaugata - ultima -, ca in L8_A: fiecare adaugare
+    suprascrie cheia masinaN. Diferenta fata de L8_A este ca masina se pastreaza sub o singura cheie
+    (un obiect JSON), nu in trei chei separate.
+-->

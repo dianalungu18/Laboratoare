@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Tabel masini</title>
+<style>
+table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td, th {
+  border: 1px solid #dddddd;
+  text-align: left;
+  padding: 8px;
+}
+
+#mesaj {
+  color: red;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h1 > Masinile dorite </h1>
+
+<form onsubmit="return adaugaMasina()">
+  <input id="marca" placeholder="Marca" required>
+  <input id="model" placeholder="Model" required>
+  <input id="culoare" placeholder="Culoare" required>
+  <input id="anFab" type="number" placeholder="An fabricatie" required>
+  <button type="submit">Adauga masina</button>
+</form>
+<p id="mesaj"></p>
+
+<table id="tm">
+  <tr>
+    <th>Marca</th>
+    <th>Model</th>
+    <th>Culoare</th>
+    <th>An fabricatie</th>
+  </tr>
+</table>
+
+<p><a href="index.html">Înapoi la laboratorul 8</a></p>
+
+<script>
+var m1 = new masina("Opel", "Zafira", "gri", 2015);
+var m2 = new masina("Seat", "Ibiza", "roz", 2018);
+
+document.getElementById("tm").innerHTML += m1.randNou();
+document.getElementById("tm").innerHTML += m2.randNou();
+
+if (localStorage.marca) {
+  var mNoua = new masina(localStorage.marca, localStorage.model,
+                         localStorage.culoare, localStorage.anFab);
+  document.getElementById("tm").innerHTML += mNoua.randNou();
+}
+
+function masina(mk, md, cl, an){
+this.marca = mk;
+this.model = md;
+this.culoare = cl;
+this.anFab = an;                                   // proprietate nouă
+this.randNou = function() {return "<tr><td>" + this.marca + "</td><td>" + this.model +
+  "</td><td>" + this.culoare + "</td><td>" + this.anFab + "</td></tr>"};
+}
+
+// întoarce textul erorii sau "" dacă datele sunt corecte
+function valideaza(marca, model, culoare, an) {
+var anCurent = new Date().getFullYear();
+if (marca == "") {
+  return "Marca nu poate fi goală.";
+}
+if (model == "") {
+  return "Modelul nu poate fi gol.";
+}
+if (culoare == "") {
+  return "Culoarea nu poate fi goală.";
+}
+if (!Number.isInteger(an) || an < 1900 || an > anCurent) {
+  return "Anul trebuie să fie un număr întreg între 1900 și " + anCurent + ".";
+}
+return "";
+}
+
+function adaugaMasina() {
+var marca = document.getElementById("marca").value.trim();      // fără spațiile de la capete
+var model = document.getElementById("model").value.trim();
+var culoare = document.getElementById("culoare").value.trim();
+var an = Number(document.getElementById("anFab").value);
+
+var eroare = valideaza(marca, model, culoare, an);
+if (eroare != "") {
+  document.getElementById("mesaj").innerHTML = eroare;       // mesajul apare în pagină
+  return false;                                             // nu se adaugă, nu se salvează
+}
+document.getElementById("mesaj").innerHTML = "";            // adăugare reușită: mesajul dispare
+
+var mNoua = new masina(marca, model, culoare, an);
+document.getElementById("tm").innerHTML += mNoua.randNou();
+
+localStorage.setItem("marca", marca);
+localStorage.setItem("model", model);
+localStorage.setItem("culoare", culoare);
+localStorage.setItem("anFab", an);
+
+document.forms[0].reset();                                  // golește câmpurile
+return false;                                               // formularul nu reîncarcă pagina
+}
+</script>
+</body>
+</html>
