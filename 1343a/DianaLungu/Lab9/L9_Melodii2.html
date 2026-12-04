@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Tabel melodii - cu pastrarea modificarilor</title>
+<style>
+table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td, th {
+  border: 1px solid #dddddd;
+  text-align: left;
+  padding: 8px;
+}
+ * {
+        box-sizing: border-box;
+      }
+.loginPopup {
+        position: relative;
+        text-align: center;
+        width: 100%;
+      }
+      .formPopup {
+        display: none;
+        position: fixed;
+        left: 45%;
+        top: 5%;
+        transform: translate(-50%, 5%);
+        border: 3px solid #999999;
+        z-index: 9;
+      }
+	        .formContainer {
+        max-width: 400px;
+        padding: 20px;
+        background-color: #fff;
+      }
+	        .formContainer input[type=text]{
+        width: 80%;
+        padding: 15px;
+        margin: 5px 0 20px 0;
+        border: none;
+        background: #eee;
+      }
+</style>
+</head>
+<body>
+<h1 > Melodii – cu păstrarea modificărilor </h1>
+
+<button id="btnIncarca" onclick="incarcaDeLaServer('Melodii_JSON.txt')">Incarca melodiile de pe server</button>
+<br><br>
+<button onclick="openFormA()">Adauga melodie</button>
+<p id="mesaj"></p>
+<table id="tm"></table>
+
+<p><a href="index.html">Înapoi la laboratorul 9</a></p>
+
+<div class="formPopup" id="adauga">
+        <form action="javascript:;" onsubmit="adaugaMelodie(this)" class="formContainer">
+          <h2>Adauga melodie</h2>
+          <label for="titlu"><strong>Titlu</strong></label>
+          <input type="text" id="titlu" placeholder="Titlul melodiei" name="titlu" required>
+          <label for="interpret"><strong>Interpretata de</strong></label>
+          <input type="text" id="interpret" placeholder="Interpretul" name="interpret" required>
+          <label for="versuri"><strong>Versuri</strong></label>
+          <input type="text" id="versuri" placeholder="Autorul versurilor" name="versuri" required>
+          <label for="muzica"><strong>Muzica</strong></label>
+          <input type="text" id="muzica" placeholder="Autorul muzicii" name="muzica" required>
+          <button type="submit" class="btn">Adauga</button>
+          <button type="button" class="btn cancel" onclick="closeForm('adauga')">Close</button>
+        </form>
+      </div>
+	  <div class="formPopup" id="modifica">
+        <form action="javascript:;" onsubmit="modificaMelodie(this)" class="formContainer">
+          <h2>Modifica melodie</h2>
+          <label for="titluM"><strong>Titlu</strong></label>
+          <input type="text" id="titluM" placeholder="Titlul melodiei" name="titluM" required>
+          <label for="interpretM"><strong>Interpretata de</strong></label>
+          <input type="text" id="interpretM" placeholder="Interpretul" name="interpretM" required>
+          <label for="versuriM"><strong>Versuri</strong></label>
+          <input type="text" id="versuriM" placeholder="Autorul versurilor" name="versuriM" required>
+          <label for="muzicaM"><strong>Muzica</strong></label>
+          <input type="text" id="muzicaM" placeholder="Autorul muzicii" name="muzicaM" required>
+          <button type="submit" class="btn">Modifica</button>
+          <button type="button" class="btn cancel" onclick="closeForm('modifica')">Close</button>
+        </form>
+      </div>
+<script>
+const melodii2Show = [];
+let nr = 0;
+
+function arataMesaj(text, eroare){
+var p = document.getElementById("mesaj");
+p.innerHTML = text;
+p.style.color = eroare ? "red" : "green";
+}
+
+// (a) un singur buton: dupa await, datele sunt deja sosite, deci tabelul se construieste chiar aici
+async function incarcaDeLaServer(file){
+var buton = document.getElementById("btnIncarca");
+buton.disabled = true;                                       // nu poate fi apasat de doua ori in timpul incarcarii
+arataMesaj("Se încarcă...", false);
+try {
+  let raspuns = await fetch(file);
+  if (!raspuns.ok) {                                         // (b) de ex. 404 - fisier inexistent
+    arataMesaj("Eroare la încărcare: fișierul „" + file + "” nu a fost găsit (cod " + raspuns.status + ").", true);
+    return;
+  }
+  let text = await raspuns.text();
+  let melodii = JSON.parse(text);
+  melodii2Show.length = 0;
+  for (let i = 0; i < melodii.length; i++){
+    melodii2Show.push(melodii[i]);
+  }
+  salveaza();
+  afiseazaTabel();
+  arataMesaj("Au fost încărcate " + melodii.length + " melodii de pe server.", false);
+}
+catch (e) {                                                  // (b) alte erori: retea, file:///, JSON gresit
+  arataMesaj("Eroare la încărcare: " + e.message, true);
+}
+finally {
+  buton.disabled = false;
+}
+}
+
+// constructorul: titlu, muzica, versuri, interpretare (ordinea din fisier)
+function melodie(ti, mu, ve, i){
+this.titlu = ti;
+this.muzica = mu;
+this.versuri = ve;
+this.interpretare = i;
+this.randNou = function() {return "<tr><td>" + this.titlu +"</td><td>" + this.interpretare + "</td><td>" + this.versuri +"</td><td>" + this.muzica + "</td>"}
+}
+
+// redeseneaza tot tabelul: antetul + cate un rand pentru fiecare melodie din melodii2Show
+function afiseazaTabel(){
+var html = "<tr><th>Titlu</th><th>Interpretata de</th><th>Versuri</th><th>Muzica</th>" +
+           "<th colspan=2 style='text-align:center'>Operatii</th></tr>";
+for (let i = 0; i < melodii2Show.length; i++){
+  var m = melodii2Show[i];                                   // obiect simplu, fara randNou
+  html += new melodie(m.titlu, m.muzica, m.versuri, m.interpretare).randNou() +
+          "<td><button onclick='openForm(" + i + ")'>Modificare</button></td>" +
+          "<td><button onclick='stergeMelodie(" + i + ")'>Stergere</button></td></tr>";
+}
+document.getElementById("tm").innerHTML = html;
+}
+
+// salveaza lista in Local Storage (doar datele)
+function salveaza(){
+localStorage.setItem("melodiiArray", JSON.stringify(melodii2Show));
+}
+
+function stergeMelodie(nr){
+melodii2Show.splice(nr, 1);                                  // scoate melodia de pe pozitia nr
+salveaza();
+afiseazaTabel();
+}
+
+function adaugaMelodie(frm){
+melodii2Show.push({titlu: frm.titlu.value, muzica: frm.muzica.value,
+                   versuri: frm.versuri.value, interpretare: frm.interpret.value});
+salveaza();
+afiseazaTabel();
+frm.reset();                                                 // goleste formularul
+closeForm("adauga");                                         // si il inchide
+}
+
+function modificaMelodie(frm){
+var mMod = {titlu: frm.titluM.value, muzica: frm.muzicaM.value,
+            versuri: frm.versuriM.value, interpretare: frm.interpretM.value};
+melodii2Show.splice(nr, 1, mMod);                            // inlocuieste melodia de pe pozitia nr
+salveaza();
+afiseazaTabel();
+frm.reset();
+closeForm("modifica");
+}
+
+      function openFormA() {
+        document.getElementById("adauga").style.display = "block";
+      }
+      // completeaza formularul de modificare cu datele melodiei de pe randul ales
+      function openForm(rand) {
+        document.getElementById("modifica").style.display = "block";
+        nr = rand;
+        document.getElementById("titluM").value = melodii2Show[nr].titlu;
+        document.getElementById("interpretM").value = melodii2Show[nr].interpretare;
+        document.getElementById("versuriM").value = melodii2Show[nr].versuri;
+        document.getElementById("muzicaM").value = melodii2Show[nr].muzica;
+      }
+      function closeForm(opt) {
+        document.getElementById(opt).style.display = "none";
+      }
+
+// (c) la deschidere: daca exista melodii salvate, tabelul porneste de la ele
+if (localStorage.melodiiArray) {
+  var salvate = JSON.parse(localStorage.melodiiArray);
+  for (let i = 0; i < salvate.length; i++){
+    melodii2Show.push(salvate[i]);
+  }
+  arataMesaj("Au fost încărcate " + salvate.length + " melodii salvate în Local Storage.", false);
+}
+afiseazaTabel();
+</script>
+</body>
+</html>
+<!--
+Bonus - L9_Melodii2.html
+(a) Un singur buton, "Incarca melodiile de pe server": functia async incarcaDeLaServer() face fetch,
+    asteapta raspunsul cu await si construieste tabelul imediat dupa, deci nu mai exista riscul ca
+    tabelul sa fie cerut inainte de sosirea datelor. Butonul e dezactivat cat timp se incarca.
+(b) Erorile apar in paragraful mesaj, cu rosu: raspuns.ok este false pentru un fisier inexistent (404);
+    try ... catch prinde celelalte erori (de exemplu "Failed to fetch" cand pagina e deschisa cu file:///
+    sau un JSON gresit). Test: in butonul de sus, inlocuiti 'Melodii_JSON.txt' cu un nume gresit.
+(c) Fiecare adaugare / modificare / stergere salveaza lista in Local Storage, sub cheia melodiiArray.
+    La deschiderea paginii, daca cheia exista, tabelul porneste de la melodiile salvate, nu de la server.
+    Butonul de incarcare readuce lista de pe server (si o salveaza in locul celei vechi).
+Observatie: L9_Melodii.html salveaza tot sub melodiiArray, deci modificarile facute acolo apar si aici.
+-->
