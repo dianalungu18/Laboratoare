@@ -1,0 +1,120 @@
+/* stil1.css – varianta V1, schema VERDE
+   culoarea 1 #66B032 (antet)   culoarea 2 #EBF7E3 (meniu, chenar imagini)
+   culoarea 3 #9BD770 (main)    culoarea 4 #375F1B (footer) */
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #1f2d12;
+}
+
+/* ----- antetul ----- */
+#antet {
+  background-color: #66B032;
+  color: white;
+  padding: 15px 30px;
+}
+
+#antet h1 {
+  margin: 0 0 5px 0;
+}
+
+/* ----- meniul: listă orizontală, fără buline, linkuri ca butoane ----- */
+nav {
+  background-color: #EBF7E3;
+  padding: 10px 30px;
+}
+
+nav ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+nav li {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+nav a {
+  display: inline-block;
+  padding: 8px 16px;
+  background-color: #9BD770;
+  color: #1f2d12;
+  text-decoration: none;
+  border-radius: 6px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+}
+
+nav a:hover {
+  background-color: #375F1B;
+  color: white;
+}
+
+nav a.activ {
+  background-color: #66B032;
+  color: white;
+}
+
+/* ----- secțiunea principală ----- */
+#main {
+  background-color: #9BD770;
+  padding: 20px 30px;
+  min-height: 400px;
+}
+
+#main h2 {
+  color: #375F1B;
+}
+
+/* ----- imaginile: chenar de 5px în culoarea 2 ----- */
+img {
+  border: 5px solid #EBF7E3;
+  margin: 5px;
+}
+
+/* ----- imaginea animată: 25% din lățime, 4 pași, câte un pas pe secundă ----- */
+.animata {
+  display: block;
+  width: 25%;
+  animation: oscileaza 8s infinite;
+}
+
+@keyframes oscileaza {
+  0%   { margin-left: 0;   animation-timing-function: steps(4, end); }
+  50%  { margin-left: 75%; animation-timing-function: steps(4, end); }
+  100% { margin-left: 0; }
+}
+
+/* ----- tabelele: 80% din lățime, centrate, chenare contopite, rânduri alternante ----- */
+table {
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+  border-collapse: collapse;
+  background-color: white;
+}
+
+th, td {
+  border: 1px solid #375F1B;
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  background-color: #375F1B;
+  color: white;
+}
+
+tr:nth-child(odd) td {
+  background-color: #EBF7E3;
+}
+
+/* ----- footer ----- */
+footer {
+  background-color: #375F1B;
+  color: white;
+  text-align: center;
+  padding: 10px;
+}
