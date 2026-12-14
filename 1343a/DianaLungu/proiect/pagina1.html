@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fractali – Geometria plantelor</title>
+  <link id="stil" rel="stylesheet" href="css/stil1.css">
+</head>
+<body>
+
+  <div id="antet">
+    <h1>Geometria plantelor</h1>
+    <p>Ce sunt fractalii și cum se construiesc.</p>
+  </div>
+
+  <nav>
+    <ul>
+      <li><a href="index.html">Acasă</a></li>
+      <li><a href="pagina1.html" class="activ">Fractali</a></li>
+      <li><a href="pagina2.html">Plante fractale</a></li>
+      <li><a href="pagina3.html">Grădina mea</a></li>
+    </ul>
+  </nav>
+
+  <div id="main">
+    <h2>Ce este un fractal</h2>
+    <p>
+     Un fractal este o formă geometrică în care fiecare parte mică seamănă cu forma întreagă.
+      Această proprietate se numește autosimilaritate: dacă mărim o bucată din fractal, regăsim
+      aproape același desen ca la început. Fractalii se construiesc prin iterație, adică se aplică
+      aceeași regulă simplă din nou și din nou, iar după multe repetări apare o formă mai complexă.
+      Am învățat despre ei la cursul de Fractali de la FSA și m-a surprins cât de puțin cod e nevoie
+      pentru o imagine atât de detaliată.
+    </p>
+
+    <h3>Dimensiunea fractală</h3>
+    <p>
+      Dimensiunea fractală măsoară cât de „plin” de detalii, de rugos sau de fragmentat este un obiect geometric 
+      la scări diferite și, spre deosebire de dimensiunea obișnuită (0, 1, 2, 3), este adesea un număr fracționar 
+      (de exemplu, 1,26 sau 1,58)
+    </p>
+
+    <h2>Fractali celebri</h2>
+    <ul>
+      <li><strong>Curba lui Koch</strong> (1904) – fiecare segment se înlocuiește cu patru segmente mai mici.</li>
+      <li><strong>Triunghiul lui Sierpinski</strong> (1915) – din triunghi se scoate, la nesfârșit, triunghiul din mijloc.</li>
+      <li><strong>Mulțimea Mandelbrot</strong> (1980) – puncte ale planului complex care nu „fug” la infinit.</li>
+      <li><strong>Feriga lui Barnsley</strong> (1988) – patru transformări aplicate la întâmplare desenează o ferigă.</li>
+    </ul>
+
+    <h3>Triunghiul lui Sierpinski</h3>
+    <img src="img/sierpinski.png" alt="Triunghiul lui Sierpinski, colorat" width="300">
+    <p>
+      Se pornește de la un triunghi plin, se împarte în patru triunghiuri mai mici și se scoate cel
+      din mijloc. Se repetă același pas pentru fiecare triunghi rămas. Fiecare dintre cele trei colțuri
+      este o copie mai mică a întregului triunghi, iar dimensiunea lui este aproximativ 1,58.
+    </p>
+
+    <h3>Feriga lui Barnsley</h3>
+    <img src="img/feriga-barnsley.png" alt="Feriga lui Barnsley, desenată punct cu punct" width="240">
+    <p>
+     Feriga lui Barnsley este desenată punct cu punct, alegând la fiecare pas, la întâmplare, una
+      din patru transformări simple. Rezultatul seamănă izbitor cu o ferigă adevărată: fiecare frunză
+      este o ferigă mai mică. Pe pagina „Plante fractale” se vede că natura folosește aceeași idee.
+    </p>
+  </div>
+
+  <footer>
+    <p>Copyright FSA gr. 1343 2026–2027 – Lungu Diana</p>
+  </footer>
+
+</body>
+</html>
